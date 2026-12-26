@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CGU Mail Copilot | Generative AI Coursework | Thanh Dat Nguyen</title>
+  <meta name="description" content="Final project of the Generative AI course (Fall 2026, Chang Gung University): an app that turns the Chinese notices of the university into short action cards in the student's own language.">
+  <meta property="og:title" content="CGU Mail Copilot: Generative AI final project">
+  <meta property="og:description" content="An app that turns Chinese university notices into short action cards. Story, app tour, demo video, poster and source code.">
+  <meta property="og:type" content="website">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add("js");
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+      } catch (e) { /* storage blocked: fall back to the OS preference */ }
+    })();
+  </script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Noto+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+  <!-- Only the Chinese glyphs used on the page are requested. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap&text=%E3%80%82%E3%80%90%E3%80%91%E4%B8%8A%E4%B8%8B%E4%B8%8D%E4%BA%BA%E4%BD%8D%E5%85%A7%E5%85%AC%E5%8F%97%E5%91%8A%E5%AD%B8%E5%AE%8C%E5%AE%BF%E5%B7%A5%E5%B9%B4%E5%BA%8A%E5%BC%8F%E6%85%A7%E6%88%90%E6%96%BC%E6%97%A5%E6%99%BA%E6%9C%88%E6%9C%9F%E6%AD%A2%E7%90%86%E7%94%9F%E7%94%B3%E7%9F%A5%E7%B7%9A%E8%87%B3%E8%88%8D%E8%A1%A8%E8%AB%8B%E9%80%BE%E9%99%90%E9%A0%88%EF%BC%8C0123456789">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/genai.css">
+  <script src="../js/main.js" defer></script>
+  <script src="../js/quantum-fx.js" defer></script>
+  <script src="../js/genai.js" defer></script>
+</head>
+<body class="genai">
+  <!-- Icon sprite (paths from Lucide, ISC license) -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-messages" viewBox="0 0 24 24"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M15 18h-5" /><path d="M18 14h-8" /><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /><rect width="8" height="4" x="10" y="6" rx="1" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+    <symbol id="i-scan-text" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 8h8" /><path d="M7 12h10" /><path d="M7 16h6" /></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /><path d="m14 7 3 3" /><path d="M5 6v4" /><path d="M19 14v4" /><path d="M10 2v2" /><path d="M7 8H3" /><path d="M21 16h-4" /><path d="M11 3H9" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html#genai" aria-label="Back to the portfolio of Thanh Dat Nguyen">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-arrow-left"/></svg></span>
+        <span class="brand-text">
+          <span class="brand-name">Thanh Dat Nguyen</span>
+          <span class="brand-sub">Back to portfolio</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#story">Story</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#app">The app</a></li>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#poster">Poster</a></li>
+          <li><a href="#work">My work</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+          <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== TITLE ============================== -->
+    <section class="g-hero" id="top" aria-labelledby="g-title">
+      <div class="container g-hero-grid">
+        <div>
+          <p class="g-kicker">Generative AI (<span lang="zh-Hant">生成式人工智慧</span>) · Fall 2026 · Final project, Team 06</p>
+          <h1 id="g-title">CGU Mail Copilot</h1>
+          <p class="g-sub">A personalized, multilingual AI assistant for university emails</p>
+          <p class="g-lead">The app reads the Chinese notices that the university sends and turns each one into a short card in your language. The card shows the deadline and the sentence it came from.</p>
+          <div class="course-actions">
+            <a class="btn btn-light" href="#demo"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Watch the demo</a>
+            <a class="btn btn-line" href="https://github.com/Fusika1203/CGU-Mail-Copilot"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> Source code</a>
+          </div>
+        </div>
+
+        <div class="g-example">
+          <div class="mail-card" lang="zh-Hant">
+            <p class="card-label" lang="en">The email</p>
+            <p class="mail-subject">【宿舍公告】下學期宿舍申請</p>
+            <p>下學期宿舍申請至<mark>115年12月29日</mark>止，請於期限內完成線上申請，逾期不受理。</p>
+            <ul class="files"><li>申請須知.pdf</li><li>床位表.xlsx</li></ul>
+          </div>
+          <p class="g-arrow"><svg class="icon" aria-hidden="true"><use href="#i-scan-text"/></svg> The AI reads the email and both attachments</p>
+          <div class="action-card">
+            <div class="action-top">
+              <span class="prio prio-high">High</span>
+              <div class="lang-switch" role="group" aria-label="Card language">
+                <button type="button" data-lang="vi" aria-pressed="false" lang="vi">Tiếng Việt</button>
+                <button type="button" data-lang="en" aria-pressed="true">English</button>
+              </div>
+            </div>
+            <div data-card="en">
+              <h2>Next semester dormitory application</h2>
+              <p class="deadline">Deadline <b>2026-12-29</b> <span class="verified"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg> Verified</span></p>
+              <p><b>What to do:</b> Apply online by 2026-12-29 if you want a dorm room next semester.</p>
+              <p><b>Next step:</b> Open the PDF to check eligibility and payment.</p>
+            </div>
+            <div data-card="vi" lang="vi" hidden>
+              <h2>Đăng ký ký túc xá học kỳ sau</h2>
+              <p class="deadline">Hạn <b>2026-12-29</b> <span class="verified"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg> Verified</span></p>
+              <p><b>Việc cần làm:</b> Đăng ký ký túc xá online trước 2026-12-29 nếu muốn ở học kỳ sau.</p>
+              <p><b>Bước tiếp theo:</b> Mở file PDF để xem điều kiện và cách đóng phí.</p>
+            </div>
+          </div>
+          <p class="g-note">Example from our made-up demo emails</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== STORY ============================== -->
+    <section id="story" class="section story" aria-labelledby="story-title">
+      <!-- To change a scene, replace the 36 frames in assets/genai/story/<number>/ and the text below. -->
+      <div class="story-track" id="story-track">
+        <div class="story-stage container">
+          <div class="story-side">
+            <div class="section-head">
+              <h2 id="story-title">The story</h2>
+              <p class="section-note"><span class="story-lead">How an important dormitory notice gets lost in the inbox.</span> <span class="story-hint">Scroll to play it, or <a href="#how">skip the story</a>.</span></p>
+            </div>
+            <ol class="story-steps">
+              <li class="scene is-on">
+                <img src="../assets/genai/story/1/33.webp" width="1280" height="720" loading="lazy" alt="The student holds his head while dozens of emails fly around his desk.">
+                <h3>Everything arrives at once</h3>
+                <p><b class="fig">20–30</b> school emails arrive every week, and up to 14 in a single day.</p>
+              </li>
+              <li class="scene">
+                <img src="../assets/genai/story/2/20.webp" width="1280" height="720" loading="lazy" alt="The student holds up his phone to translate a dormitory notice written in Chinese.">
+                <h3>The notice is in Chinese</h3>
+                <p><b class="fig">95%</b> of these emails contain Traditional Chinese. Even the year is different: <span lang="zh-Hant">115年</span> means 2026.</p>
+              </li>
+              <li class="scene">
+                <img src="../assets/genai/story/3/26.webp" width="1280" height="720" loading="lazy" alt="With a magnifying glass, the student finds the date 12/23 inside one of the attached files.">
+                <h3>The details are in attachments</h3>
+                <p><b class="fig">55%</b> of the emails have attachments such as PDFs, forms or posters. The date is often inside one of them.</p>
+              </li>
+              <li class="scene">
+                <img src="../assets/genai/story/4/35.webp" width="1280" height="720" loading="lazy" alt="Buried under envelopes, the student sees a missed day crossed out in red on the calendar.">
+                <h3>The urgent one gets lost</h3>
+                <p><b class="fig">3–5</b> emails a week are truly urgent. The student saves one for later, and new emails bury it.</p>
+              </li>
+              <li class="scene">
+                <img src="../assets/genai/story/5/32.webp" width="1280" height="720" loading="lazy" alt="The envelopes flow into the laptop and one card with a green check mark comes out.">
+                <h3>One action card for every notice</h3>
+                <p>The app reads the email and its attachments, then writes one card in the student's language.</p>
+              </li>
+              <li class="scene">
+                <img src="../assets/genai/story/6/34.webp" width="1280" height="720" loading="lazy" alt="The student puts on his backpack and gives a thumbs up.">
+                <h3>What to do, and by when</h3>
+                <p>The app lists the emails that need action this week. The rest can wait.</p>
+              </li>
+            </ol>
+            <div class="story-dots" role="group" aria-label="Go to a scene" hidden></div>
+          </div>
+          <figure class="story-figure">
+            <div class="story-screen"><canvas id="story-canvas" width="1280" height="720" hidden></canvas></div>
+            <figcaption class="source-note">Numbers: weekly averages from one team member's CGU inbox, Sep–Nov 2026. Animation made with Gemini.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HOW IT WORKS ============================== -->
+    <section id="how" class="section section-soft" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="how-title">How it works</h2>
+          <p class="section-note">The AI reads each email and writes the card. Normal code then checks the deadline, because an AI that misreads a date can easily repeat the same mistake when it checks itself.</p>
+        </div>
+        <ol class="flow reveal">
+          <li><span class="flow-gate"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span><h3>Fetch</h3><p class="by"><span>Code</span></p><p>Gets new mail from Outlook or Apple Mail. Emails that are already saved are skipped.</p></li>
+          <li><span class="flow-gate"><svg class="icon" aria-hidden="true"><use href="#i-scan-text"/></svg></span><h3>Read</h3><p class="by"><span>Code</span><span class="ai">AI</span></p><p>Opens the email and its attachments, including scans and posters.</p></li>
+          <li><span class="flow-gate"><svg class="icon" aria-hidden="true"><use href="#i-wand"/></svg></span><h3>Extract</h3><p class="by"><span class="ai">AI</span></p><p>Writes the card in your language: priority, deadline and steps.</p></li>
+          <li><span class="flow-gate"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></span><h3>Verify</h3><p class="by"><span>Code</span></p><p>Looks for the deadline in the original text. The card says Verified and shows the sentence, or asks you to check the original.</p></li>
+          <li><span class="flow-gate"><svg class="icon" aria-hidden="true"><use href="#i-messages"/></svg></span><h3>Answer</h3><p class="by"><span>Code</span><span class="ai">AI</span></p><p>Answers your questions and writes a digest. Both show which emails they used.</p></li>
+        </ol>
+        <ul class="facts-list reveal">
+          <li><b>Where your emails go</b> Cards and attachments are saved on your own computer. The text is sent to CGU AIR, the university's AI service, which writes the card.</li>
+          <li><b>CGU mail only</b> If you turn this option on, the app skips every email from outside the university before the AI sees it.</li>
+          <li><b>Commands hidden in emails</b> The AI is told to treat an email as text to read, and not to follow orders written inside it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================== THE APP ============================== -->
+    <section id="app" class="section" aria-labelledby="app-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="app-title">The app</h2>
+          <p class="section-note">Real screens of the app, filled with made-up emails. Pick a page, then an item in the list to find it on the screen.</p>
+        </div>
+        <div class="tour-tabs reveal" role="tablist" aria-label="Pages of the app">
+          <button type="button" role="tab" id="tab-inbox" aria-controls="tour-inbox" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg> Inbox</button>
+          <button type="button" role="tab" id="tab-ask" aria-controls="tour-ask" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-messages"/></svg> Ask AI</button>
+          <button type="button" role="tab" id="tab-digest" aria-controls="tour-digest" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-newspaper"/></svg> Digest</button>
+          <button type="button" role="tab" id="tab-settings" aria-controls="tour-settings" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg> Settings</button>
+        </div>
+
+        <div class="tour" id="tour-inbox" role="tabpanel" aria-labelledby="tab-inbox">
+          <div class="tour-screen">
+            <div class="tour-zoom">
+              <img src="../assets/genai/inbox-1950.webp" srcset="../assets/genai/inbox-975.webp 975w, ../assets/genai/inbox-1950.webp 1950w" sizes="(min-width: 960px) 700px, 92vw" width="1950" height="1200" loading="lazy" alt="CGU Mail Copilot Inbox: a list of notices due this week in Vietnamese, and an open scholarship card in English with a changed deadline.">
+              <span class="spot" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tour-list">
+            <button type="button" aria-pressed="true" data-spot="54.3 42.2 41.8 32.2"><b>A deadline that moved</b><span>A second email moved this deadline from December 15 to December 22. The first card shows the new date and links to that email.</span></button>
+            <button type="button" aria-pressed="false" data-spot="18.2 13.9 28.2 5.6"><b>What needs you this week</b><span>This tab lists the emails to deal with this week and the days left. Missed, later and finished ones have their own tabs.</span></button>
+            <button type="button" aria-pressed="false" data-spot="83.2 11.9 13 5"><b>Two languages</b><span>You can switch each card between your language and English.</span></button>
+            <button type="button" aria-pressed="false" data-spot="53.8 76 40.5 20.6"><b>What you need to do</b><span>A few short steps, then a suggestion for what to do next.</span></button>
+          </div>
+        </div>
+
+        <div class="tour" id="tour-ask" role="tabpanel" aria-labelledby="tab-ask">
+          <div class="tour-screen">
+            <div class="tour-zoom">
+              <img src="../assets/genai/app/ask-answer-1950.webp" srcset="../assets/genai/app/ask-answer-975.webp 975w, ../assets/genai/app/ask-answer-1950.webp 1950w" sizes="(min-width: 960px) 700px, 92vw" width="1950" height="1200" loading="lazy" alt="Ask AI page. Question: When is the scholarship deadline, and what do I submit? The answer gives December 22, 2026 and lists the documents, with a source number after each point.">
+              <span class="spot" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tour-list">
+            <button type="button" aria-pressed="true" data-spot="20.1 12.6 46 45.9" data-img="../assets/genai/app/ask-answer" data-alt="Ask AI page. Question: When is the scholarship deadline, and what do I submit? The answer gives December 22, 2026 and lists the documents, with a source number after each point."><b>One answer from two emails</b><span>The first email said December 15 and a later one said December 22. The answer uses the new date and lists what to submit.</span></button>
+            <button type="button" aria-pressed="false" data-spot="68 6.6 29.7 30.1" data-img="../assets/genai/app/ask-source" data-alt="Ask AI page after a click on source number 11: the card of that email has a blue frame."><b>Where the answer comes from</b><span>Each point has a number, such as #11. Click it in the app to see that email and the words that matched.</span></button>
+            <button type="button" aria-pressed="false" data-spot="20.1 7.3 46 52.4" data-img="../assets/genai/app/ask-vi" data-alt="Ask AI page with a question and an answer in Vietnamese about the dormitory application, based on source email 3."><b>Ask in your language</b><span>This question about the dormitory is in Vietnamese. You can also ask in English, Chinese or Thai.</span></button>
+            <button type="button" aria-pressed="false" data-spot="20.3 14.6 46.2 26.4" data-img="../assets/genai/app/ask-none" data-alt="Ask AI page. Question: What are the swimming pool opening hours? The app replies that no saved email matches closely enough."><b>When no email has the answer</b><span>None of the emails is about the swimming pool, so the app says so and does not guess.</span></button>
+          </div>
+        </div>
+
+        <div class="tour" id="tour-digest" role="tabpanel" aria-labelledby="tab-digest">
+          <div class="tour-screen">
+            <div class="tour-zoom">
+              <img src="../assets/genai/app/digest-top-1950.webp" srcset="../assets/genai/app/digest-top-975.webp 975w, ../assets/genai/app/digest-top-1950.webp 1950w" sizes="(min-width: 960px) 700px, 92vw" width="1950" height="1200" loading="lazy" alt="Digest page: options on the left and the digest for the last 30 days on the right.">
+              <span class="spot" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tour-list">
+            <button type="button" aria-pressed="true" data-spot="20.3 1.8 31.4 90.6" data-img="../assets/genai/app/digest-top" data-alt="Digest page: options on the left and the digest for the last 30 days on the right."><b>Choose what goes in</b><span>Set the period, the priority, the type of notice and the language. The AI then writes the page.</span></button>
+            <button type="button" aria-pressed="false" data-spot="55.2 4 40.8 60.4" data-img="../assets/genai/app/digest-must" data-alt="Digest page scrolled to the list Must do, with six tasks and their source numbers."><b>What you must do</b><span>All the tasks are in one list, and each line links to its email.</span></button>
+            <button type="button" aria-pressed="false" data-spot="57 22.4 38.8 14.3" data-img="../assets/genai/app/digest-must" data-alt="Digest page scrolled to the list Must do, with six tasks and their source numbers."><b>Two different dates</b><span>This email says December 30, but its attachment says December 23. The digest shows both and asks you to check with the office.</span></button>
+            <button type="button" aria-pressed="false" data-spot="55.2 40.2 40.8 40.8" data-img="../assets/genai/app/digest-plan" data-alt="Digest page scrolled to the suggested plan with five steps."><b>A suggested plan</b><span>The digest ends with a plan that starts with what to do today.</span></button>
+          </div>
+        </div>
+
+        <div class="tour" id="tour-settings" role="tabpanel" aria-labelledby="tab-settings">
+          <div class="tour-screen">
+            <div class="tour-zoom">
+              <img src="../assets/genai/app/set-prompt-1950.webp" srcset="../assets/genai/app/set-prompt-975.webp 975w, ../assets/genai/app/set-prompt-1950.webp 1950w" sizes="(min-width: 960px) 700px, 92vw" width="1950" height="1200" loading="lazy" alt="Settings page, Prompts: a short text about the student and the button Write my prompt.">
+              <span class="spot" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="tour-list">
+            <button type="button" aria-pressed="true" data-spot="40.5 39.3 55.8 24.3" data-img="../assets/genai/app/set-prompt" data-alt="Settings page, Prompts: a short text about the student and the button Write my prompt."><b>Describe yourself</b><span>Write a few sentences about yourself. The AI turns them into rules for ranking your emails.</span></button>
+            <button type="button" aria-pressed="false" data-spot="40.8 28.2 55.2 40.6" data-img="../assets/genai/app/set-profile" data-alt="Settings page, Student profile: degree, study stage, department, Chinese reading level, and switches for ARC and dormitory."><b>Your situation</b><span>Your degree, study stage, residence permit (ARC) and dormitory help the app decide which notices are for you.</span></button>
+            <button type="button" aria-pressed="false" data-spot="40.5 21 55.8 38.6" data-img="../assets/genai/app/set-matters" data-alt="Settings page, What matters to you: interests, priority contacts and less relevant topics."><b>What matters to you</b><span>Topics you like move up and topics you skip move down. You can also list people and offices whose emails always matter.</span></button>
+            <button type="button" aria-pressed="false" data-spot="40.7 69.5 55.5 9.3" data-img="../assets/genai/app/set-defaults" data-alt="Settings page, Defaults: the option CGU emails only is switched on."><b>CGU mail only</b><span>With this option on, the app skips every email from outside the university before the AI sees it.</span></button>
+          </div>
+          <div class="same-email">
+            <h3>Same email, different priority</h3>
+            <p>The app ranks emails with your settings, so two students can get different priorities for the same email. Three examples:</p>
+            <ul>
+              <li>
+                <h4>ARC renewal</h4>
+                <p class="depends">Depends on: Residence permit</p>
+                <p><span>International student</span> <b class="prio prio-high">High</b></p>
+                <p><span>Taiwanese student</span> <b class="prio prio-low">Low</b></p>
+              </li>
+              <li>
+                <h4>Oral defense deadline</h4>
+                <p class="depends">Depends on: Degree</p>
+                <p><span>Master's student</span> <b class="prio prio-high">High</b></p>
+                <p><span>Bachelor's student</span> <b class="prio prio-low">Low</b></p>
+              </li>
+              <li>
+                <h4>Talk on generative AI</h4>
+                <p class="depends">Depends on: Interests</p>
+                <p><span>Interested in AI</span> <b class="prio prio-medium">Medium</b></p>
+                <p><span>Other interests</span> <b class="prio prio-low">Low</b></p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DEMO ============================== -->
+    <section id="demo" class="section section-soft" aria-labelledby="demo-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="demo-title">Demo video</h2>
+          <p class="section-note">Two minutes, with English narration and subtitles. Also in <a href="https://drive.google.com/file/d/1wbbiEwy-Ey0YxxfKx8IDZ8CIkern5IiW/view?usp=sharing">full HD on Google Drive</a>.</p>
+        </div>
+        <video class="demo-video" controls preload="none" playsinline poster="../assets/genai/demo-poster.webp" width="1280" height="720">
+          <source src="../assets/genai/cgu-mail-copilot-demo-720p.mp4" type="video/mp4">
+          <a href="https://drive.google.com/file/d/1wbbiEwy-Ey0YxxfKx8IDZ8CIkern5IiW/view?usp=sharing">Watch the demo on Google Drive</a>
+        </video>
+        <div class="chapters" role="group" aria-label="Parts of the video">
+          <button type="button" data-t="0"><span>0:00</span> The problem</button>
+          <button type="button" data-t="52"><span>0:52</span> Action card</button>
+          <button type="button" data-t="66"><span>1:06</span> Inbox</button>
+          <button type="button" data-t="78"><span>1:18</span> New deadline</button>
+          <button type="button" data-t="83"><span>1:23</span> Settings</button>
+          <button type="button" data-t="93"><span>1:33</span> Ask AI</button>
+          <button type="button" data-t="104"><span>1:44</span> Digest</button>
+        </div>
+        <p class="source-note">Story scenes made with Gemini. App scenes are screen recordings. Voice: Kokoro TTS (Kokoro-82M). Music: "Easy Lemon" by Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/">CC&nbsp;BY&nbsp;4.0</a>.</p>
+      </div>
+    </section>
+
+    <!-- ============================== POSTER ============================== -->
+    <section id="poster" class="section" aria-labelledby="poster-title">
+      <div class="container poster-grid">
+        <div class="poster-text reveal">
+          <div class="section-head">
+            <h2 id="poster-title">Poster</h2>
+            <p class="section-note">We presented this A1 poster with a live demo at the course exhibition on December 21, 2026.</p>
+          </div>
+          <a class="btn btn-secondary" href="../assets/genai/team06-poster.pdf"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg> Open the full poster (PDF)</a>
+        </div>
+        <a class="poster-link reveal" href="../assets/genai/team06-poster.pdf">
+          <img src="../assets/genai/poster-1120.webp" srcset="../assets/genai/poster-1120.webp 1120w, ../assets/genai/poster-2240.webp 2240w" sizes="(min-width: 1200px) 600px, (min-width: 768px) 50vw, 92vw" width="1120" height="1586" loading="lazy" alt="Poster of CGU Mail Copilot: the problem, our solution, the five steps, the settings, the inbox, Fetch, Ask AI and Digest.">
+        </a>
+        <div class="asked reveal">
+          <h3>Three questions we were asked</h3>
+          <h4>Why not just use Google Translate or a chatbot?</h4>
+          <p>They help once you know which email to ask about. If you cannot read the title, you do not know that there is a deadline. Our app reads the emails first and shows you the ones that matter to you.</p>
+          <h4>Can it remind me, or fill in my calendar?</h4>
+          <p>Not yet. Today it lists what you need to do this week, and it warns you when a date changes or when two dates disagree. Calendar export and reminders are what we plan to add next.</p>
+          <h4>What about private emails?</h4>
+          <p>Each student runs their own copy, so our team cannot see anyone's mail. The AI service does receive the text of an email. This is why we added the option for CGU mail only.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== MY WORK ============================== -->
+    <section id="work" class="section section-soft" aria-labelledby="work-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="work-title">My work in this course</h2>
+          <p class="section-note">Team 06 is Thanh Dat Nguyen (Fusika, me), Natthakrit Benjapa (Por) and <span style="white-space: nowrap">Guan-Heng Liu</span> (HengB). All three of us wrote code for the app. These are the parts I worked on.</p>
+        </div>
+        <div class="work-grid">
+          <article class="panel reveal">
+            <h3>What I did</h3>
+            <ul class="plain">
+              <li>Built the starting prototype: it fetched mail from Outlook, wrote summary cards, and had a keyword search and a digest</li>
+              <li>Wrote the deadline check: code looks for each date in the original text, then marks the card Verified or asks the student to check</li>
+              <li>Made the search work in Vietnamese and English, by date and by meaning</li>
+              <li>Added the student profile on the first run and the choice of AI model for each job</li>
+              <li>Built the evaluation and compared the app with our first version</li>
+              <li>Wrote the setup script and the team handbook</li>
+              <li>Designed the poster and made the demo video</li>
+            </ul>
+          </article>
+          <article class="panel reveal">
+            <h3>What I learned</h3>
+            <ul class="plain">
+              <li>An AI can read <span lang="zh-Hant">115年</span> as the wrong year and not notice. Looking for the date in the original text is a safer check.</li>
+              <li>At first, the app looked fine in demos, but our test questions showed that its search missed the right email about half of the time. We improved how it reads dates and words in each language, then added search by meaning. On the same 144 questions about our 12 demo emails, it went from 74 found to all 144.</li>
+              <li>Using the app on our own inboxes for about a month helped us find problems that our tests had missed, such as deadlines linked to the wrong email. We fixed them one by one to make the app easier and more reliable to use.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="tools reveal">
+          <h3>AI tools I used</h3>
+          <dl>
+            <div><dt>Claude Code</dt><dd>Code, tests and documents</dd></div>
+            <div><dt>CGU AIR</dt><dd>The AI models inside the app</dd></div>
+            <div><dt>Gemini</dt><dd>Story pictures and video scenes</dd></div>
+            <div><dt>ChatGPT Image</dt><dd>My avatar</dd></div>
+            <div><dt>Kokoro TTS</dt><dd>The voice in the demo video</dd></div>
+          </dl>
+        </div>
+        <div class="end-links reveal">
+          <a class="btn btn-primary" href="https://github.com/Fusika1203/CGU-Mail-Copilot"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> Project source code</a>
+          <a class="btn btn-secondary" href="../index.html#genai"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to portfolio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-name">© 2026 Thanh Dat Nguyen · Student ID: M1461025</p>
+      <p>
+        Built with HTML, CSS and JavaScript with help from Claude Code.
+        Icons: <a href="https://lucide.dev/">Lucide</a> (ISC). Fonts: Figtree, Noto Sans, Noto Sans TC (SIL Open Font License).
+        Last updated December 2026.
+      </p>
+      <a class="back-top" href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

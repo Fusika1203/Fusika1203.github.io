@@ -58,6 +58,30 @@
     });
   }
 
+  /* ---------- Picture stack in the hero: swap the front and back card ---------- */
+  var deck = document.getElementById("deck");
+  var deckBtn = document.getElementById("deck-btn");
+
+  if (deck && deckBtn) {
+    var cards = Array.prototype.slice.call(deck.querySelectorAll(".deck-card"));
+    deckBtn.hidden = false;
+    deck.addEventListener("click", function () {
+      if (deck.classList.contains("is-swapping")) return;
+      var from = cards.findIndex(function (c) { return c.classList.contains("is-front"); });
+      var to = (from + 1) % cards.length;
+      deck.classList.add("is-swapping");
+      cards[from].classList.add("is-leaving");
+      cards[from].classList.remove("is-front");
+      cards[from].setAttribute("aria-hidden", "true");
+      cards[to].classList.add("is-front");
+      cards[to].removeAttribute("aria-hidden");
+      setTimeout(function () {
+        deck.classList.remove("is-swapping");
+        cards[from].classList.remove("is-leaving");
+      }, 540);
+    });
+  }
+
   /* ---------- Scroll spy: mark the section currently in view ---------- */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll(".site-nav a[href^='#']"));
   var sections = navLinks
@@ -170,11 +194,11 @@
   var lbClose = document.getElementById("lightbox-close");
 
   if (lightbox && typeof lightbox.showModal === "function") {
-    document.querySelectorAll("a.award-media, a.cert-media").forEach(function (link) {
+    document.querySelectorAll("a.award-media, a.cert-media, a.work-media").forEach(function (link) {
       link.addEventListener("click", function (e) {
         e.preventDefault();
         var thumb = link.querySelector("img");
-        var card = link.closest(".award, .cert");
+        var card = link.closest(".award, .cert, .work-card");
         var title = card && card.querySelector("h3, h4");
         lbImg.src = link.getAttribute("href");
         lbImg.alt = thumb ? thumb.alt : "";
